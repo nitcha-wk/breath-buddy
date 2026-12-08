@@ -24,7 +24,6 @@ struct Pet {
     // group of variables for the pet's state
     PetMood mood;                   // from PetMood enum
     bool is_sleeping;
-    bool frontlight_on;
 };
 
 enum PetMood : uint8_t {
