@@ -16,11 +16,11 @@ struct AirState {
 // enum = list of name
 // uint8_t = 8-bit unsigned integer (0-255)
 
-enum AirSpike {
+enum AirSpike : uint8_t {
     NORMAL = 0;
 };
 
-struct PetState {
+struct Pet {
     // group of variables for the pet's state
     PetMood mood;                   // from PetMood enum
     bool is_sleeping;
