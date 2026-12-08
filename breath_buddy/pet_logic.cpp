@@ -13,7 +13,6 @@ static const float LUX_SLEEP_EXIT = 5.0f; // lux
 static Pet pet = {
     MOOD_0, // mood
     false,  // is_sleeping
-    false   // frontlight_on
 }
 
 void initPetLogic() {
@@ -33,8 +32,6 @@ PetState updatePetLogic(const AirState& nowAir, uint32_t now_ms) {
     } else if (pet.is_sleeping && lux > LUX_SLEEP_EXIT) {
         pet.is_sleeping = false;
     }
-
-    pet.frontlight_on = !pet.is_sleeping;
 
     if (co2_bad == false && co2 > CO2_BAD_ENTER) {
         co2_bad = true;
