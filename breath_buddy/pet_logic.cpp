@@ -25,7 +25,7 @@ void initPetLogic() {
     humidity_bad = false;
 }
 
-PetState updatePetLogic(const AirState& nowAir, uint32_t now_ms) {
+Pet updatePetLogic(const AirState& nowAir, uint32_t now_ms) {
     // Implementation for updating pet logic based on air state and time
     float co2 = nowAir.co2_ppm;
     float pm25 = nowAir.pm25_ugm3;
@@ -62,8 +62,11 @@ PetState updatePetLogic(const AirState& nowAir, uint32_t now_ms) {
     if (bad_count == 1) {
         pet.mood = MOOD_SNEEZE;
     }
-    else if (bad_count > 1) {
+    else if (bad_count == 2) {
         pet.mood = MOOD_COUGH;
+    }
+    else if (bad_count == 3) {
+        pet.mood = MOOD_DEAD;
     }
     else {
         pet.mood = MOOD_NORMAL;
