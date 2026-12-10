@@ -14,9 +14,9 @@ static const float LUX_SLEEP_ENTER = 12.0f; // lux
 static const float LUX_SLEEP_EXIT = 5.0f; // lux
 
 static Pet pet = {
-    MOOD_0, // mood
+    MOOD_NORMAL, // mood
     false,  // is_sleeping
-}
+};
 
 void initPetLogic() {
     // Initialize pet state
