@@ -10,6 +10,14 @@ void setup() {
     Serial.println("Breath Buddy initialized.");
     initSensorPipeline();
     initPetLogic();
+    
+}
+
+void loop() {
+
+    AirState nowAir;
+    uint32_t now_ms = millis();
+    Pet nowPet = updatePetLogic(nowAir, now_ms);
 
     
 }
