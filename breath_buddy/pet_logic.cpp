@@ -2,11 +2,14 @@
 
 static bool co2_bad = false;
 static bool pm25_bad = false;
+static bool humidity_bad = false;
 
 static const float CO2_BAD_ENTER = 1200.0f; // ppm
 static const float CO2_BAD_EXIT = 1050.0f; // ppm
 static const float PM25_BAD_ENTER = 35.0f; // ug/m3
 static const float PM25_BAD_EXIT = 25.0f; // ug/m3
+static const float HUMIDITY_BAD_ENTER = 70.0f; // %
+static const float HUMIDITY_BAD_EXIT = 60.0f; // %
 static const float LUX_SLEEP_ENTER = 12.0f; // lux
 static const float LUX_SLEEP_EXIT = 5.0f; // lux
 
@@ -19,6 +22,7 @@ void initPetLogic() {
     // Initialize pet state
     co2_bad = false;
     pm25_bad = false;
+    humidity_bad = false;
 }
 
 PetState updatePetLogic(const AirState& nowAir, uint32_t now_ms) {
@@ -26,6 +30,7 @@ PetState updatePetLogic(const AirState& nowAir, uint32_t now_ms) {
     float co2 = nowAir.co2_ppm;
     float pm25 = nowAir.pm25_ugm3;
     float lux = nowAir.lux;
+    float humidity = nowAir.humidity_pct;
 
     if (!pet.is_sleeping && lux < LUX_SLEEP_ENTER) {
         pet.is_sleeping = true;
@@ -43,6 +48,25 @@ PetState updatePetLogic(const AirState& nowAir, uint32_t now_ms) {
         pm25_bad = true;
     } else if (pm25_bad == true && pm25 < PM25_BAD_EXIT) {
         pm25_bad = false;
+    }
+
+    if (humidity_bad == false && humidity > HUMIDITY_BAD_ENTER) {
+        humidity_bad = true;
+    } else if (humidity_bad == true && humidity < HUMIDITY_BAD_EXIT) {
+        humidity_bad = false;
+    }
+
+    int bad_count = 0;
+    bad_count = co2_bad + pm25_bad + humidity_bad;
+
+    if (bad_count == 1) {
+        pet.mood = MOOD_SNEEZE;
+    }
+    else if (bad_count > 1) {
+        pet.mood = MOOD_COUGH;
+    }
+    else {
+        pet.mood = MOOD_NORMAL;
     }
 
     return PetState(); // Placeholder return
