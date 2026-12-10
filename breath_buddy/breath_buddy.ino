@@ -19,5 +19,30 @@ void loop() {
     uint32_t now_ms = millis();
     Pet nowPet = updatePetLogic(nowAir, now_ms);
 
-    
+    if (nowPet.mood == MOOD_DEAD) {
+        Serial.println("Pet is dead. Please improve air quality.");
+    } else if (nowPet.mood == MOOD_SNEEZE) {
+        Serial.println("Pet is sneezing. Air quality is poor.");
+    } else if (nowPet.mood == MOOD_COUGH) {
+        Serial.println("Pet is coughing. Air quality is poor.");
+    } else if (nowPet.mood == MOOD_HAPPY) {
+        Serial.println("Pet is happy. Air quality is good.");
+    } else {
+        Serial.println("Pet is normal. Air quality is average.");
+    }
+
+    if (nowPet.is_sleeping) {
+        Serial.println("Pet is sleeping.");
+    } else {
+        Serial.println("Pet is awake.");
+    }
+
+    if (Is_INT_IN == 0) {
+        FT6336_Scan();
+        if (touch_count >= 1 &&
+            TPR_Structure.x[0] >= 160 && TPR_Structure.x[0] <= 312 &&
+            TPR_Structure.y[0] >= 200 && TPR_Structure.y[0] <= 350) {
+            touchingPet(now_ms);
+        }
+        }
 }
