@@ -3,6 +3,6 @@
 
 void initPetLogic();
 
-PetState updatePetLogic(const AirState& nowAir, uint32_t now_ms);
+Pet updatePetLogic(const AirState& nowAir, uint32_t now_ms);
 
-void touchingPet();
+void touchingPet(millis_t now_ms);
