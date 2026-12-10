@@ -20,27 +20,7 @@ void loop() {
     Pet nowPet = updatePetLogic(nowAir, now_ms);
 
     // Print pet state for debugging
-    Serial.print("Pet Mood: ");
-    switch (nowPet.mood) {
-        case MOOD_NORMAL:
-            Serial.println("Normal");
-            break;
-        case MOOD_HAPPY:
-            Serial.println("Happy");
-            break;
-        case MOOD_SNEEZE:
-            Serial.println("Sneeze");
-            break;
-        case MOOD_COUGH:
-            Serial.println("Cough");
-            break;
-        case MOOD_DEAD:
-            Serial.println("Dead");
-            break;
-        default:
-            Serial.println("Unknown");
-            break;
-    }
+    printPetState(nowPet);
 
     // Print air state for debugging
     Serial.print("CO2 (ppm): ");
@@ -53,19 +33,6 @@ void loop() {
     Serial.println(nowAir.humidity_pct);
     Serial.print("Lux: ");
     Serial.println(nowAir.lux);
-
-    // Print messages based on pet mood
-    if (nowPet.mood == MOOD_DEAD) {
-        Serial.println("Pet is dead. Please improve air quality.");
-    } else if (nowPet.mood == MOOD_SNEEZE) {
-        Serial.println("Pet is sneezing. Air quality is poor.");
-    } else if (nowPet.mood == MOOD_COUGH) {
-        Serial.println("Pet is coughing. Air quality is poor.");
-    } else if (nowPet.mood == MOOD_HAPPY) {
-        Serial.println("Pet is happy. Air quality is good.");
-    } else {
-        Serial.println("Pet is normal. Air quality is average.");
-    }
 
     if (nowPet.is_sleeping) {
         Serial.println("Pet is sleeping.");
@@ -82,4 +49,46 @@ void loop() {
             touchingPet(now_ms);
         }
         }
+}
+
+void printPetState(const Pet& nowPet) {
+    Serial.print("Pet Mood: ");
+
+    switch (nowPet.mood) {
+        case MOOD_NORMAL:
+            Serial.println("Normal");
+            Serial.println("Pet is normal. Air quality is average.");
+            break;
+
+        case MOOD_HAPPY:
+            Serial.println("Happy");
+            Serial.println("Pet is happy. Air quality is good.");
+            break;
+
+        case MOOD_SNEEZE:
+            Serial.println("Sneeze");
+            Serial.println("Pet is sneezing. Air quality is poor.");
+            break;
+
+        case MOOD_COUGH:
+            Serial.println("Cough");
+            Serial.println("Pet is coughing. Air quality is poor.");
+            break;
+
+        case MOOD_DEAD:
+            Serial.println("Dead");
+            Serial.println("Pet is dead. Please improve air quality.");
+            break;
+
+        default:
+            Serial.println("Unknown");
+            Serial.println("Pet mood is unknown.");
+            break;
+    }
+
+    if (nowPet.is_sleeping) {
+        Serial.println("Pet is sleeping.");
+    } else {
+        Serial.println("Pet is awake.");
+    }
 }
