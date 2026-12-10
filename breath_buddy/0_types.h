@@ -27,11 +27,11 @@ struct Pet {
 };
 
 enum PetMood : uint8_t {
-    MOOD_0 = 0,
-    MOOD_1 = 1,
-    MOOD_2 = 2,
-    MOOD_3 = 3,
-    MOOD_4 = 4,
+    MOOD_NORMAL = 0,
+    MOOD_HAPPY = 1,
+    MOOD_SNEEZE = 2,
+    MOOD_COUGH = 3,
+    MOOD_DEAD = 4,
 };
 
 
