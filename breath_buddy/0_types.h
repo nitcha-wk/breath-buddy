@@ -17,13 +17,7 @@ struct AirState {
 // uint8_t = 8-bit unsigned integer (0-255)
 
 enum AirSpike : uint8_t {
-    NORMAL = 0;
-};
-
-struct Pet {
-    // group of variables for the pet's state
-    PetMood mood;                   // from PetMood enum
-    bool is_sleeping;
+    NORMAL = 0,
 };
 
 enum PetMood : uint8_t {
@@ -32,6 +26,12 @@ enum PetMood : uint8_t {
     MOOD_SNEEZE = 2,
     MOOD_COUGH = 3,
     MOOD_DEAD = 4,
+};
+
+struct Pet {
+    // group of variables for the pet's state
+    PetMood mood;                   // from PetMood enum
+    bool is_sleeping;
 };
 
 
