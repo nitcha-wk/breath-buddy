@@ -75,7 +75,7 @@ Pet updatePetLogic(const AirState& nowAir, uint32_t now_ms) {
     return pet; // Placeholder return
 }
 
-void touchingPet(millis_t now_ms) {
+void touchingPet(uint32_t now_ms) {
     //WIP: Implement logic for when the pet is touched
     pet.mood = MOOD_HAPPY;
 }

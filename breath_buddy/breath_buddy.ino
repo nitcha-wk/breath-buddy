@@ -34,12 +34,6 @@ void loop() {
     Serial.print("Lux: ");
     Serial.println(nowAir.lux);
 
-    if (nowPet.is_sleeping) {
-        Serial.println("Pet is sleeping.");
-    } else {
-        Serial.println("Pet is awake.");
-    }
-
     // Check for touch input
     if (Is_INT_IN == 0) {
         FT6336_Scan();
