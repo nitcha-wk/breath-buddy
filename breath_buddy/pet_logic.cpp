@@ -10,8 +10,8 @@ static const float PM25_BAD_ENTER = 35.0f; // ug/m3
 static const float PM25_BAD_EXIT = 25.0f; // ug/m3
 static const float HUMIDITY_BAD_ENTER = 70.0f; // %
 static const float HUMIDITY_BAD_EXIT = 60.0f; // %
-static const float LUX_SLEEP_ENTER = 12.0f; // lux
-static const float LUX_SLEEP_EXIT = 5.0f; // lux
+static const float LUX_SLEEP_ENTER = 5.0f; // lux
+static const float LUX_SLEEP_EXIT = 12.0f; // lux
 
 static Pet pet = {
     MOOD_NORMAL, // mood
