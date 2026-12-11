@@ -34,12 +34,6 @@ void loop() {
     Serial.print("Lux: ");
     Serial.println(nowAir.lux);
 
-    if (nowPet.is_sleeping) {
-        Serial.println("Pet is sleeping.");
-    } else {
-        Serial.println("Pet is awake.");
-    }
-
     // Check for touch input
     if (Is_INT_IN == 0) {
         FT6336_Scan();
@@ -55,14 +49,14 @@ void printPetState(const Pet& nowPet) {
     Serial.print("Pet Mood: ");
 
     switch (nowPet.mood) {
+        case MOOD_HAPPY:
+            Serial.println("Happy");
+            Serial.println("Pet is soso happy. Air quality is good.");
+            break;
+
         case MOOD_NORMAL:
             Serial.println("Normal");
             Serial.println("Pet is normal. Air quality is average.");
-            break;
-
-        case MOOD_HAPPY:
-            Serial.println("Happy");
-            Serial.println("Pet is happy. Air quality is good.");
             break;
 
         case MOOD_SNEEZE:
