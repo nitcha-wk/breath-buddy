@@ -50,12 +50,8 @@ void printPetState(const Pet& nowPet) {
 
     switch (nowPet.mood) {
         case MOOD_HAPPY:
-            happy_until_ms = now_ms + 30000;
             Serial.println("Happy");
             Serial.println("Pet is soso happy. Air quality is good.");
-            if (now_ms < happy_until_ms) {
-                nowPet.mood = MOOD_HAPPY;
-            }
             break;
 
         case MOOD_NORMAL:

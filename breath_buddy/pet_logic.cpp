@@ -13,6 +13,12 @@ static const float HUMIDITY_BAD_EXIT = 60.0f; // %
 static const float LUX_SLEEP_ENTER = 5.0f; // lux
 static const float LUX_SLEEP_EXIT = 12.0f; // lux
 
+static uint32_t touch_happy_until_ms = 0;
+static const uint32_t HAPPY_AFTER_TOUCH_MS = 30000;
+
+static uint32_t good_since_ms = 0;
+static const uint32_t GOOD_TO_HAPPY_MS = 1800000; // 30 minutes
+
 static Pet pet = {
     MOOD_NORMAL, // mood
     false,  // is_sleeping
@@ -23,6 +29,10 @@ void initPetLogic() {
     co2_bad = false;
     pm25_bad = false;
     humidity_bad = false;
+    touch_happy_until_ms = 0;
+    good_since_ms = 0;
+    pet.mood = MOOD_NORMAL;
+    pet.is_sleeping = false;
 }
 
 Pet updatePetLogic(const AirState& nowAir, uint32_t now_ms) {
@@ -59,24 +69,47 @@ Pet updatePetLogic(const AirState& nowAir, uint32_t now_ms) {
     int bad_count = 0;
     bad_count = co2_bad + pm25_bad + humidity_bad;
 
-    if (bad_count == 1) {
-        pet.mood = MOOD_SNEEZE;
+    if (bad_count >= 3) {
+    pet.mood = MOOD_DEAD;
     }
     else if (bad_count == 2) {
         pet.mood = MOOD_COUGH;
     }
-    else if (bad_count == 3) {
-        pet.mood = MOOD_DEAD;
-    }
-    else {
-        pet.mood = MOOD_NORMAL;
+    else if (bad_count == 1) {
+        pet.mood = MOOD_SNEEZE;
     }
 
-    return pet; // Placeholder return
+    else {
+    // air is clean: touch first, then long good streak
+
+        if (now_ms < touch_happy_until_ms) {
+            pet.mood = MOOD_HAPPY;
+        }
+
+        else if (good_since_ms == 0) {
+            good_since_ms = now_ms;          // start the streak clock
+            pet.mood = MOOD_NORMAL;
+        }
+
+        else if (now_ms - good_since_ms >= GOOD_TO_HAPPY_MS) {
+            pet.mood = MOOD_HAPPY;
+        }
+
+        else {
+            pet.mood = MOOD_NORMAL;
+        }
+
+    }
+
+    if (bad_count > 0) {
+        good_since_ms = 0;   // bad air resets the streak
+    }
+
+    return pet;
 }
 
 void touchingPet(uint32_t now_ms) {
     //WIP: Implement logic for when the pet is touched
-    pet.mood = MOOD_HAPPY;
+    touch_happy_until_ms = now_ms + HAPPY_AFTER_TOUCH_MS;
 }
 
