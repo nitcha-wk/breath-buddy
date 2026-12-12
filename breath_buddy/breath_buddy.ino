@@ -35,14 +35,18 @@ void loop() {
     Serial.println(nowAir.lux);
 
     // Check for touch input
-    if (Is_INT_IN == 0) {
-        FT6336_Scan();
-        if (touch_count >= 1 &&
-            TPR_Structure.x[0] >= 160 && TPR_Structure.x[0] <= 312 &&
-            TPR_Structure.y[0] >= 200 && TPR_Structure.y[0] <= 350) {
-            touchingPet(now_ms);
+    #ifdef HAVE_DISPLAY
+        if (Is_INT_IN == 0) {
+            FT6336_Scan();
+            if (touch_count >= 1 &&
+                TPR_Structure.x[0] >= 160 && TPR_Structure.x[0] <= 312 &&
+                TPR_Structure.y[0] >= 200 && TPR_Structure.y[0] <= 350) {
+                touchingPet(now_ms);
+            }
         }
-        }
+    #endif
+
+        delay(2000); // Delay for 2 seconds before the next loop iteration
 }
 
 void printPetState(const Pet& nowPet) {
