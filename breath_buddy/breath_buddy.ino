@@ -16,6 +16,8 @@ void setup() {
 void loop() {
 
     AirState nowAir;
+    //read sensor data and update nowAir
+    // wait for read sensor function in sensor_pipeline.h to be implemented
     uint32_t now_ms = millis();
     Pet nowPet = updatePetLogic(nowAir, now_ms);
 
