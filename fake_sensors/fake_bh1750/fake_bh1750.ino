@@ -16,7 +16,9 @@ const float NIGHT_LUX = 0.5;
 void setup() {
   Serial.begin(BAUD);
   while (!Serial) {}
+#if !defined(ESP32)  // ESP32 random() is already hardware-random, and some boards have no A0
   randomSeed(analogRead(A0));
+#endif
 }
 
 void loop() {
