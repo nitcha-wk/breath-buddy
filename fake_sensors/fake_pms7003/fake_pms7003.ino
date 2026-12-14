@@ -53,7 +53,9 @@ void sendFrame(uint16_t pm1, uint16_t pm2_5, uint16_t pm10) {
 void setup() {
   Serial.begin(BAUD);
   while (!Serial) {}
+#if !defined(ESP32)  // ESP32 random() is already hardware-random, and some boards have no A0
   randomSeed(analogRead(A0));
+#endif
 }
 
 void loop() {
