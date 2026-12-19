@@ -2,6 +2,12 @@
 #include "0_types.h"
 #include "sensor_pipeline.h"
 #include "pet_logic.h"
+#include "pins_s3.h"
+#include "Ap_29demo.h"
+
+#define EPD_WIDTH   480
+#define EPD_HEIGHT  800
+#define EPD_ARRAY   EPD_WIDTH * EPD_HEIGHT / 8
 
 #ifndef PINS_S3_H
 #define PINS_S3_H
@@ -22,12 +28,185 @@
 
 #endif
 
+void SPI_Delay(unsigned char xrate)
+{
+  unsigned char i;
+  while (xrate)
+  {
+    for (i = 0; i < 2; i++);
+    xrate--;
+  }
+}
+
+void SPI_Write(unsigned char value)
+{
+  SPI_Delay(1);
+  for (int i = 0; i < 8; i++)
+  {
+    digitalWrite(PIN_EPD_SCK, LOW);
+    SPI_Delay(1);
+    if (value & 0x80)
+      digitalWrite(PIN_EPD_MOSI, HIGH);
+    else
+      digitalWrite(PIN_EPD_MOSI, LOW);
+    value = (value << 1);
+    SPI_Delay(1);
+    digitalWrite(PIN_EPD_SCK, HIGH);
+    SPI_Delay(1);
+  }
+}
+
+void EPD_W21_WriteCMD(unsigned char command)
+{
+  digitalWrite(PIN_EPD_CS, LOW);
+  digitalWrite(PIN_EPD_DC, LOW);
+  SPI_Write(command);
+  digitalWrite(PIN_EPD_CS, HIGH);
+}
+
+void EPD_W21_WriteDATA(unsigned char datas)
+{
+  digitalWrite(PIN_EPD_CS, LOW);
+  digitalWrite(PIN_EPD_DC, HIGH);
+  SPI_Write(datas);
+  digitalWrite(PIN_EPD_CS, HIGH);
+}
+
+void Epaper_READBUSY(void)
+{
+  uint32_t t0 = millis();
+  while (digitalRead(PIN_EPD_BUSY) == 1)
+  {
+    if (millis() - t0 >= 3000) break;
+  }
+}
+
+void EPD_HW_Init(void)
+{
+  digitalWrite(PIN_EPD_RES, LOW);
+  delay(10);
+  digitalWrite(PIN_EPD_RES, HIGH);
+  delay(10);
+
+  Epaper_READBUSY();
+  EPD_W21_WriteCMD(0x12);
+  Epaper_READBUSY();
+
+  EPD_W21_WriteCMD(0x18);
+  EPD_W21_WriteDATA(0x80);
+
+  EPD_W21_WriteCMD(0x0C);
+  EPD_W21_WriteDATA(0xAE);
+  EPD_W21_WriteDATA(0xC7);
+  EPD_W21_WriteDATA(0xC3);
+  EPD_W21_WriteDATA(0xC0);
+  EPD_W21_WriteDATA(0x80);
+
+  EPD_W21_WriteCMD(0x01);
+  EPD_W21_WriteDATA((EPD_WIDTH - 1) % 256);
+  EPD_W21_WriteDATA((EPD_WIDTH - 1) / 256);
+  EPD_W21_WriteDATA(0x02);
+
+  EPD_W21_WriteCMD(0x3C);
+  EPD_W21_WriteDATA(0x01);
+
+  EPD_W21_WriteCMD(0x11);
+  EPD_W21_WriteDATA(0x03);
+
+  EPD_W21_WriteCMD(0x44);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) % 256);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) / 256);
+
+  EPD_W21_WriteCMD(0x45);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) % 256);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) / 256);
+
+  EPD_W21_WriteCMD(0x4E);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteCMD(0x4F);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  Epaper_READBUSY();
+}
+
+void EPD_HW_Init_Fast(void)
+{
+  digitalWrite(PIN_EPD_RES, LOW);
+  delay(10);
+  digitalWrite(PIN_EPD_RES, HIGH);
+  delay(10);
+
+  Epaper_READBUSY();
+  EPD_W21_WriteCMD(0x12);
+  Epaper_READBUSY();
+
+  EPD_W21_WriteCMD(0x18);
+  EPD_W21_WriteDATA(0x80);
+
+  EPD_W21_WriteCMD(0x0C);
+  EPD_W21_WriteDATA(0xAE);
+  EPD_W21_WriteDATA(0xC7);
+  EPD_W21_WriteDATA(0xC3);
+  EPD_W21_WriteDATA(0xC0);
+  EPD_W21_WriteDATA(0x80);
+
+  EPD_W21_WriteCMD(0x01);
+  EPD_W21_WriteDATA((EPD_WIDTH - 1) % 256);
+  EPD_W21_WriteDATA((EPD_WIDTH - 1) / 256);
+  EPD_W21_WriteDATA(0x02);
+
+  EPD_W21_WriteCMD(0x3C);
+  EPD_W21_WriteDATA(0x01);
+
+  EPD_W21_WriteCMD(0x11);
+  EPD_W21_WriteDATA(0x03);
+
+  EPD_W21_WriteCMD(0x44);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) % 256);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) / 256);
+
+  EPD_W21_WriteCMD(0x45);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) % 256);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) / 256);
+
+  EPD_W21_WriteCMD(0x4E);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteCMD(0x4F);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  Epaper_READBUSY();
+
+  EPD_W21_WriteCMD(0x1A);
+  EPD_W21_WriteDATA(0x5A);
+
+  EPD_W21_WriteCMD(0x22);
+  EPD_W21_WriteDATA(0x91);
+  EPD_W21_WriteCMD(0x20);
+  Epaper_READBUSY();
+}
+
 void setup() {
     Serial.begin(115200); // connect to use c
+    pinMode(PIN_EPD_BUSY, INPUT);
+    pinMode(PIN_EPD_RES, OUTPUT);
+    pinMode(PIN_EPD_DC, OUTPUT);
+    pinMode(PIN_EPD_CS, OUTPUT);
+    pinMode(PIN_EPD_MOSI, OUTPUT);
+    pinMode(PIN_EPD_SCK, OUTPUT);
+
     delay(500); // wait for serial to initialize
 
     Serial.println("Breath Buddy initialized.");
-    initSensorPipeline();
     initPetLogic();
     
 }
