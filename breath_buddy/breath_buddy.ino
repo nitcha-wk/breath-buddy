@@ -4,6 +4,7 @@
 #include "pet_logic.h"
 #include "pins_s3.h"
 #include "Ap_29demo.h"
+#include "breathbuddy_test_image.h"
 
 #define EPD_WIDTH   480
 #define EPD_HEIGHT  800
@@ -273,7 +274,7 @@ void setup() {
     pinMode(PIN_EPD_SCK, OUTPUT);
 
     EPD_HW_Init_Fast();
-    EPD_SetRAMValue_BaseMap_Fast(gImage_basemapT);
+    EPD_SetRAMValue_BaseMap_Fast(gImage_breathbuddy_test);
     Serial.println(F("EPD picture shown"));
 
     delay(500); // wait for serial to initialize
