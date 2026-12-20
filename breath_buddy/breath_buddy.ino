@@ -2,6 +2,7 @@
 #include "0_types.h"
 #include "sensor_pipeline.h"
 #include "pet_logic.h"
+
 #include "pins_s3.h"
 #include "Ap_29demo.h"
 #include "breathbuddy_test_image.h"
@@ -280,15 +281,17 @@ void setup() {
     delay(500); // wait for serial to initialize
 
     Serial.println("Breath Buddy initialized.");
+    sensorPipelineBegin();
     initPetLogic();
     
 }
 
 void loop() {
 
-    AirState nowAir;
     //read sensor data and update nowAir
     // wait for read sensor function in sensor_pipeline.h to be implemented
+    sensorPipelineUpdate();
+    AirState nowAir = sensorPipelineGet();
     uint32_t now_ms = millis();
     Pet nowPet = updatePetLogic(nowAir, now_ms);
 
