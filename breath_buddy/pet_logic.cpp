@@ -42,6 +42,10 @@ Pet updatePetLogic(const AirState& nowAir, uint32_t now_ms) {
     float lux = nowAir.lux;
     float humidity = nowAir.humidity_pct;
 
+    if (!nowAir.is_valid) {
+    return pet;   // no complete sensor data yet: stay as we are
+    }
+
     if (!pet.is_sleeping && lux < LUX_SLEEP_ENTER) {
         pet.is_sleeping = true;
     } else if (pet.is_sleeping && lux > LUX_SLEEP_EXIT) {
