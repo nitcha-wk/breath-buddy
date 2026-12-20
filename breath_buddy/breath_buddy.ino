@@ -11,25 +11,6 @@
 #define EPD_HEIGHT  800
 #define EPD_ARRAY   EPD_WIDTH * EPD_HEIGHT / 8
 
-#ifndef PINS_S3_H
-#define PINS_S3_H
-
-// ESP32-S3 pins -> ESP32-FTS02 adapter header labels
-// Display (bit-banged SPI)
-#define PIN_EPD_SCK   12   // adapter "SCK"
-#define PIN_EPD_MOSI  11   // adapter "MOSI"
-#define PIN_EPD_CS    10   // adapter "T7"
-#define PIN_EPD_DC    13   // adapter "T6"
-#define PIN_EPD_RES   14   // adapter "T5"
-#define PIN_EPD_BUSY  15   // adapter "T4"
-// Touch (FT6336U, bit-banged I2C)
-#define PIN_TP_SDA     8   // adapter "A4"
-#define PIN_TP_SCL     9   // adapter "A5"
-#define PIN_TP_INT     4   // adapter "A0"
-#define PIN_TP_RST     5   // adapter "A3"
-
-#endif
-
 void SPI_Delay(unsigned char xrate)
 {
   unsigned char i;
@@ -309,18 +290,6 @@ void loop() {
     Serial.println(nowAir.humidity_pct);
     Serial.print("Lux: ");
     Serial.println(nowAir.lux);
-
-    // Check for touch input
-    #ifdef HAVE_DISPLAY
-        if (Is_INT_IN == 0) {
-            FT6336_Scan();
-            if (touch_count >= 1 &&
-                TPR_Structure.x[0] >= 160 && TPR_Structure.x[0] <= 312 &&
-                TPR_Structure.y[0] >= 200 && TPR_Structure.y[0] <= 350) {
-                touchingPet(now_ms);
-            }
-        }
-    #endif
 
         delay(2000); // Delay for 2 seconds before the next loop iteration
 }
