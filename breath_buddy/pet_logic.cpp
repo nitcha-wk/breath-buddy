@@ -17,7 +17,7 @@ static uint32_t touch_happy_until_ms = 0;
 static const uint32_t HAPPY_AFTER_TOUCH_MS = 30000;
 
 static uint32_t good_since_ms = 0;
-static const uint32_t GOOD_TO_HAPPY_MS = 600000; // 10 minutes
+static const uint32_t GOOD_TO_HAPPY_MS = 1200000; // 20 minutes
 
 static Pet pet = {
     MOOD_NORMAL, // mood

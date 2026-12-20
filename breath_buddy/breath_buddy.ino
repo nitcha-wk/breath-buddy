@@ -2,13 +2,284 @@
 #include "0_types.h"
 #include "sensor_pipeline.h"
 #include "pet_logic.h"
+#include "pins_s3.h"
+#include "Ap_29demo.h"
+#include "breathbuddy_test_image.h"
+
+#define EPD_WIDTH   480
+#define EPD_HEIGHT  800
+#define EPD_ARRAY   EPD_WIDTH * EPD_HEIGHT / 8
+
+#ifndef PINS_S3_H
+#define PINS_S3_H
+
+// ESP32-S3 pins -> ESP32-FTS02 adapter header labels
+// Display (bit-banged SPI)
+#define PIN_EPD_SCK   12   // adapter "SCK"
+#define PIN_EPD_MOSI  11   // adapter "MOSI"
+#define PIN_EPD_CS    10   // adapter "T7"
+#define PIN_EPD_DC    13   // adapter "T6"
+#define PIN_EPD_RES   14   // adapter "T5"
+#define PIN_EPD_BUSY  15   // adapter "T4"
+// Touch (FT6336U, bit-banged I2C)
+#define PIN_TP_SDA     8   // adapter "A4"
+#define PIN_TP_SCL     9   // adapter "A5"
+#define PIN_TP_INT     4   // adapter "A0"
+#define PIN_TP_RST     5   // adapter "A3"
+
+#endif
+
+void SPI_Delay(unsigned char xrate)
+{
+  unsigned char i;
+  while (xrate)
+  {
+    for (i = 0; i < 2; i++);
+    xrate--;
+  }
+}
+
+void SPI_Write(unsigned char value)
+{
+  SPI_Delay(1);
+  for (int i = 0; i < 8; i++)
+  {
+    digitalWrite(PIN_EPD_SCK, LOW);
+    SPI_Delay(1);
+    if (value & 0x80)
+      digitalWrite(PIN_EPD_MOSI, HIGH);
+    else
+      digitalWrite(PIN_EPD_MOSI, LOW);
+    value = (value << 1);
+    SPI_Delay(1);
+    digitalWrite(PIN_EPD_SCK, HIGH);
+    SPI_Delay(1);
+  }
+}
+
+void EPD_W21_WriteCMD(unsigned char command)
+{
+  digitalWrite(PIN_EPD_CS, LOW);
+  digitalWrite(PIN_EPD_DC, LOW);
+  SPI_Write(command);
+  digitalWrite(PIN_EPD_CS, HIGH);
+}
+
+void EPD_W21_WriteDATA(unsigned char datas)
+{
+  digitalWrite(PIN_EPD_CS, LOW);
+  digitalWrite(PIN_EPD_DC, HIGH);
+  SPI_Write(datas);
+  digitalWrite(PIN_EPD_CS, HIGH);
+}
+
+void Epaper_READBUSY(void)
+{
+  uint32_t t0 = millis();
+  while (digitalRead(PIN_EPD_BUSY) == 1)
+  {
+    if (millis() - t0 >= 3000) break;
+  }
+}
+
+void EPD_HW_Init(void)
+{
+  digitalWrite(PIN_EPD_RES, LOW);
+  delay(10);
+  digitalWrite(PIN_EPD_RES, HIGH);
+  delay(10);
+
+  Epaper_READBUSY();
+  EPD_W21_WriteCMD(0x12);
+  Epaper_READBUSY();
+
+  EPD_W21_WriteCMD(0x18);
+  EPD_W21_WriteDATA(0x80);
+
+  EPD_W21_WriteCMD(0x0C);
+  EPD_W21_WriteDATA(0xAE);
+  EPD_W21_WriteDATA(0xC7);
+  EPD_W21_WriteDATA(0xC3);
+  EPD_W21_WriteDATA(0xC0);
+  EPD_W21_WriteDATA(0x80);
+
+  EPD_W21_WriteCMD(0x01);
+  EPD_W21_WriteDATA((EPD_WIDTH - 1) % 256);
+  EPD_W21_WriteDATA((EPD_WIDTH - 1) / 256);
+  EPD_W21_WriteDATA(0x02);
+
+  EPD_W21_WriteCMD(0x3C);
+  EPD_W21_WriteDATA(0x01);
+
+  EPD_W21_WriteCMD(0x11);
+  EPD_W21_WriteDATA(0x03);
+
+  EPD_W21_WriteCMD(0x44);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) % 256);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) / 256);
+
+  EPD_W21_WriteCMD(0x45);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) % 256);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) / 256);
+
+  EPD_W21_WriteCMD(0x4E);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteCMD(0x4F);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  Epaper_READBUSY();
+}
+
+void EPD_HW_Init_Fast(void)
+{
+  digitalWrite(PIN_EPD_RES, LOW);
+  delay(10);
+  digitalWrite(PIN_EPD_RES, HIGH);
+  delay(10);
+
+  Epaper_READBUSY();
+  EPD_W21_WriteCMD(0x12);
+  Epaper_READBUSY();
+
+  EPD_W21_WriteCMD(0x18);
+  EPD_W21_WriteDATA(0x80);
+
+  EPD_W21_WriteCMD(0x0C);
+  EPD_W21_WriteDATA(0xAE);
+  EPD_W21_WriteDATA(0xC7);
+  EPD_W21_WriteDATA(0xC3);
+  EPD_W21_WriteDATA(0xC0);
+  EPD_W21_WriteDATA(0x80);
+
+  EPD_W21_WriteCMD(0x01);
+  EPD_W21_WriteDATA((EPD_WIDTH - 1) % 256);
+  EPD_W21_WriteDATA((EPD_WIDTH - 1) / 256);
+  EPD_W21_WriteDATA(0x02);
+
+  EPD_W21_WriteCMD(0x3C);
+  EPD_W21_WriteDATA(0x01);
+
+  EPD_W21_WriteCMD(0x11);
+  EPD_W21_WriteDATA(0x03);
+
+  EPD_W21_WriteCMD(0x44);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) % 256);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) / 256);
+
+  EPD_W21_WriteCMD(0x45);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) % 256);
+  EPD_W21_WriteDATA((EPD_HEIGHT - 1) / 256);
+
+  EPD_W21_WriteCMD(0x4E);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteCMD(0x4F);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  Epaper_READBUSY();
+
+  EPD_W21_WriteCMD(0x1A);
+  EPD_W21_WriteDATA(0x5A);
+
+  EPD_W21_WriteCMD(0x22);
+  EPD_W21_WriteDATA(0x91);
+  EPD_W21_WriteCMD(0x20);
+  Epaper_READBUSY();
+}
+
+const unsigned char WS_80_127[112] =
+{
+0xA8, 0x00, 0x55, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+0x54, 0x00, 0xAA, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+0xA8, 0x00, 0x55, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+0x54, 0x00, 0xAA, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+0x0C, 0x0D, 0x0B, 0x01, 0x00,
+0x00, 0x00, 0x00, 0x00, 0x00,
+0x0A, 0x0A, 0x05, 0x0B, 0x00,
+0x00, 0x00, 0x00, 0x00, 0x00,
+0x00, 0x00, 0x00, 0x00, 0x00,
+0x00, 0x00, 0x00, 0x00, 0x00,
+0x00, 0x00, 0x00, 0x00, 0x00,
+0x00, 0x00, 0x00, 0x00, 0x00,
+0x00, 0x00, 0x00, 0x00, 0x00,
+0x00, 0x00, 0x00, 0x01, 0x01,
+0x22, 0x22, 0x22, 0x22, 0x22,
+0x17, 0x41, 0xA8, 0x32, 0x30,
+0x00, 0x00,
+};
+
+void Write_LUT(const unsigned char *wavefrom)
+{
+  EPD_W21_WriteCMD(0x32);
+  for (int i = 0; i < 105; i++)
+    EPD_W21_WriteDATA(*wavefrom++);
+  Epaper_READBUSY();
+
+  EPD_W21_WriteCMD(0x03);
+  EPD_W21_WriteDATA(*wavefrom++);
+  EPD_W21_WriteCMD(0x04);
+  EPD_W21_WriteDATA(*wavefrom++);
+  EPD_W21_WriteCMD(0x2C);
+  EPD_W21_WriteDATA(*wavefrom++);
+}
+
+void Write_LUT_Fast(void)
+{
+  Write_LUT(WS_80_127);
+}
+
+void EPD_Update_Fast(void)
+{
+  Write_LUT_Fast();
+  Epaper_READBUSY();
+
+  EPD_W21_WriteCMD(0x22);
+  EPD_W21_WriteDATA(0xC7);
+  EPD_W21_WriteCMD(0x20);
+  Epaper_READBUSY();
+}
+
+void EPD_SetRAMValue_BaseMap_Fast(const unsigned char *datas)
+{
+  unsigned int i;
+
+  EPD_W21_WriteCMD(0x24);
+  for (i = 0; i < EPD_ARRAY; i++)
+    EPD_W21_WriteDATA(datas[i]);
+
+  EPD_W21_WriteCMD(0x26);
+  for (i = 0; i < EPD_ARRAY; i++)
+    EPD_W21_WriteDATA(datas[i]);
+
+  EPD_Update_Fast();
+}
 
 void setup() {
     Serial.begin(115200); // connect to use c
+    pinMode(PIN_EPD_BUSY, INPUT);
+    pinMode(PIN_EPD_RES, OUTPUT);
+    pinMode(PIN_EPD_DC, OUTPUT);
+    pinMode(PIN_EPD_CS, OUTPUT);
+    pinMode(PIN_EPD_MOSI, OUTPUT);
+    pinMode(PIN_EPD_SCK, OUTPUT);
+
+    EPD_HW_Init_Fast();
+    EPD_SetRAMValue_BaseMap_Fast(gImage_breathbuddy_test);
+    Serial.println(F("EPD picture shown"));
+
     delay(500); // wait for serial to initialize
 
     Serial.println("Breath Buddy initialized.");
-    initSensorPipeline();
     initPetLogic();
     
 }
