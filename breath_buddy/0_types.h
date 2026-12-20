@@ -11,6 +11,7 @@ struct AirState {
     float lux;                     // Filtered ambient light in lux (GY-302 BH1750)
 
     uint8_t air_score;             // Overall room quality score (0 to 100)
+    bool is_valid;                 // true once every sensor has given one good reading
 };
 
 // enum = list of name
