@@ -4,17 +4,17 @@ static bool co2_bad = false;
 static bool pm25_bad = false;
 static bool humidity_bad = false;
 
-static const float CO2_BAD_ENTER = 1200.0f; // ppm
-static const float CO2_BAD_EXIT = 1050.0f; // ppm
+static const float CO2_BAD_ENTER = 1200.0f; // ppm 1200
+static const float CO2_BAD_EXIT = 1050.0f; // ppm 1050
 static const float PM25_BAD_ENTER = 35.0f; // ug/m3
 static const float PM25_BAD_EXIT = 25.0f; // ug/m3
-static const float HUMIDITY_BAD_ENTER = 70.0f; // %
-static const float HUMIDITY_BAD_EXIT = 60.0f; // %
+static const float HUMIDITY_BAD_ENTER = 70.0f; // %70
+static const float HUMIDITY_BAD_EXIT = 60.0f; // %60
 static const float LUX_SLEEP_ENTER = 5.0f; // lux
 static const float LUX_SLEEP_EXIT = 12.0f; // lux
 
 static uint32_t touch_happy_until_ms = 0;
-static const uint32_t HAPPY_AFTER_TOUCH_MS = 30000;
+static const uint32_t HAPPY_AFTER_TOUCH_MS = 8000;
 
 static uint32_t good_since_ms = 0;
 static const uint32_t GOOD_TO_HAPPY_MS = 1200000; // 20 minutes
