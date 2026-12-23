@@ -2,6 +2,7 @@
 #include "0_types.h"
 #include "sensor_pipeline.h"
 #include "pet_logic.h"
+#include "screen.h"
 
 #include "pins_s3.h"
 #include "breathbuddy_test_image.h"
@@ -248,6 +249,46 @@ void EPD_SetRAMValue_BaseMap_Fast(const unsigned char *datas)
   EPD_Update_Fast();
 }
 
+// ---------- partial refresh: only pixels that differ from the previous image change ----------
+// RAM 0x24 = new image, RAM 0x26 = previous image. Display mode 2 (0x22 0xFF) drives only
+// the pixels that differ, so static parts don't flash.
+
+static void EPD_ResetRamAddress(void)
+{
+  EPD_W21_WriteCMD(0x4E);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteCMD(0x4F);
+  EPD_W21_WriteDATA(0x00);
+  EPD_W21_WriteDATA(0x00);
+}
+
+static void EPD_WriteRam(unsigned char ramCmd, const unsigned char *datas)
+{
+  EPD_ResetRamAddress();
+  EPD_W21_WriteCMD(ramCmd);
+  for (unsigned int i = 0; i < EPD_ARRAY; i++)
+    EPD_W21_WriteDATA(datas[i]);
+}
+
+void EPD_Update_Part(void)
+{
+  EPD_W21_WriteCMD(0x3C);   // border waveform: follow VCOM so the border doesn't flash
+  EPD_W21_WriteDATA(0x80);
+
+  EPD_W21_WriteCMD(0x22);
+  EPD_W21_WriteDATA(0xFF);  // load temp + built-in partial LUT, display mode 2, then power off
+  EPD_W21_WriteCMD(0x20);
+  Epaper_READBUSY();
+}
+
+void EPD_Display_Part(const unsigned char *datas)
+{
+  EPD_WriteRam(0x24, datas);   // new image
+  EPD_Update_Part();
+  EPD_WriteRam(0x26, datas);   // becomes the "previous" image for the next partial refresh
+}
+
 void setup() {
     Serial.begin(115200); // connect to use c
 
@@ -261,7 +302,7 @@ void setup() {
     pinMode(PIN_EPD_SCK, OUTPUT);
 
     EPD_HW_Init_Fast();
-    EPD_SetRAMValue_BaseMap_Fast(gImage_breathbuddy_test);
+    screenBegin(); // background image + "Waiting for sensors..."
 
     delay(500); // wait for serial to initialize
 
@@ -297,6 +338,7 @@ void loop() {
     AirState nowAir = sensorPipelineGet();
     uint32_t now_ms = millis();
     Pet nowPet = updatePetLogic(nowAir, now_ms);
+    screenUpdate(nowAir, nowPet, now_ms);
 
     // Print pet state for debugging
     printPetState(nowPet);
@@ -312,6 +354,8 @@ void loop() {
     Serial.println(nowAir.humidity_pct);
     Serial.print("Lux: ");
     Serial.println(nowAir.lux);
+    Serial.print("Valid: ");
+    Serial.println(nowAir.is_valid ? "yes" : "no (screen waits for at least 2 of 3 sensors)");
 
     delay(50); // Delay for 2 seconds before the next loop iteration
 }

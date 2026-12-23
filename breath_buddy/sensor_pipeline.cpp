@@ -14,8 +14,8 @@
 
 #define PIPELINE_DEBUG 1           // 1 = print raw vs filtered values for Serial Plotter
 
-const int PIN_I2C_SDA = 21;
-const int PIN_I2C_SCL = 22;
+const int PIN_I2C_SDA = 18;
+const int PIN_I2C_SCL = 6;
 const int PIN_PMS_RX = 16;         // ESP32 RX  <- PMS7003 TX
 const int PIN_PMS_TX = 17;         // ESP32 TX  -> PMS7003 RX
 const unsigned long PMS_BAUD = 9600;
@@ -242,7 +242,11 @@ static void updateAirScore() {
     if (gotScd41) score = min(score, subScore(air.co2_ppm, CO2_GOOD, CO2_BAD));
     if (gotPms) score = min(score, subScore(air.pm25_ugm3, PM25_GOOD, PM25_BAD));
     air.air_score = (uint8_t)(score + 0.5f);
-    air.is_valid = gotScd41 && gotPms && gotLux;
+    air.has_co2 = gotScd41;
+    air.has_pm25 = gotPms;
+    air.has_lux = gotLux;
+    // at least 2 of the 3 sensors must have reported (lets us run without the PMS7003)
+    air.is_valid = (gotScd41 + gotPms + gotLux) >= 2;
 }
 
 // ---------- debug ----------
@@ -259,7 +263,11 @@ static void debugPrint(unsigned long now) {
     Serial.print(" pm25:");      Serial.print(air.pm25_ugm3, 1);
     Serial.print(" raw_lux:");   Serial.print(rawLux, 0);
     Serial.print(" lux:");       Serial.print(air.lux, 0);
-    Serial.print(" score:");     Serial.println(air.air_score);
+    Serial.print(" score:");     Serial.print(air.air_score);
+    // which sensors have given an accepted reading (all three needed for is_valid)
+    Serial.print(" got_scd41:"); Serial.print(gotScd41);
+    Serial.print(" got_pms:");   Serial.print(gotPms);
+    Serial.print(" got_lux:");   Serial.println(gotLux);
 }
 #endif
 
