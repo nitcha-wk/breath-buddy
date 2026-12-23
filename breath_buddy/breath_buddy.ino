@@ -313,7 +313,7 @@ void loop() {
     Serial.print("Lux: ");
     Serial.println(nowAir.lux);
 
-    delay(50); // Delay for 2 seconds before the next loop iteration
+    delay(50); // small delay to avoid flooding the serial output
 }
 
 void printPetState(const Pet& nowPet) {
