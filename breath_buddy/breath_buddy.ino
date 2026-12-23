@@ -4,12 +4,14 @@
 #include "pet_logic.h"
 
 #include "pins_s3.h"
-#include "Ap_29demo.h"
 #include "breathbuddy_test_image.h"
+
+#include "FT6336.h" // touch
 
 #define EPD_WIDTH   480
 #define EPD_HEIGHT  800
 #define EPD_ARRAY   EPD_WIDTH * EPD_HEIGHT / 8
+static bool touchWasDown = false;
 
 void SPI_Delay(unsigned char xrate)
 {
@@ -248,6 +250,9 @@ void EPD_SetRAMValue_BaseMap_Fast(const unsigned char *datas)
 
 void setup() {
     Serial.begin(115200); // connect to use c
+
+    pinMode(PIN_TP_INT, INPUT_PULLUP);
+    FT6336_Init();
     pinMode(PIN_EPD_BUSY, INPUT);
     pinMode(PIN_EPD_RES, OUTPUT);
     pinMode(PIN_EPD_DC, OUTPUT);
@@ -257,7 +262,6 @@ void setup() {
 
     EPD_HW_Init_Fast();
     EPD_SetRAMValue_BaseMap_Fast(gImage_breathbuddy_test);
-    Serial.println(F("EPD picture shown"));
 
     delay(500); // wait for serial to initialize
 
@@ -268,6 +272,24 @@ void setup() {
 }
 
 void loop() {
+
+    FT6336_Scan();
+
+    const bool touchIsDown = (touch_count > 0);
+    if (touchIsDown && !touchWasDown) {
+        const uint16_t rawX = TPR_Structure.x[0];
+        const uint16_t rawY = TPR_Structure.y[0];
+
+        if (rawX < EPD_WIDTH && rawY < EPD_HEIGHT) {
+            const uint16_t screenX = rawY;
+            const uint16_t screenY = (EPD_WIDTH - 1U) - rawX;
+            Serial.printf("Touch: x=%u, y=%u\n",
+                          (unsigned)screenX, (unsigned)screenY);
+        }
+
+        touchingPet(millis());
+    }
+    touchWasDown = touchIsDown;
 
     //read sensor data and update nowAir
     // wait for read sensor function in sensor_pipeline.h to be implemented
@@ -291,7 +313,7 @@ void loop() {
     Serial.print("Lux: ");
     Serial.println(nowAir.lux);
 
-        delay(2000); // Delay for 2 seconds before the next loop iteration
+    delay(50); // Delay for 2 seconds before the next loop iteration
 }
 
 void printPetState(const Pet& nowPet) {
